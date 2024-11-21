@@ -3,9 +3,20 @@
 
     Expliquez, du point de vue de l'utilisateur, ce qui ne marche pas dans l'infrastructure.  Utilisez pour cela les outils utilisateurs (ping, links, mutt, ...) et montrez les outputs obtenus.  
 
-L'utilisateur sur la machine "direction" ne peut pas accéder à internet, et de plus il ne possède pas d'adresse IP.
+Je n'arrive pas à accéder à www.google.com avec la commande ping www.google.com. Le problème persiste malgré le fait que j'éteigne et rallume la machine.
 
-Pour vérifier l'accès à internet, j'ai effectué la commande ping www.google.com. Sur le terminal, j'ai également constaté que le DHCP ne fonctionnait pas correctement puisque nous pouvons observer qu'il effectue des requêtes Discover mais il n'obtient aucune IP en retour.
+# Collecte des symptômes
+  
+    Quels outils d'investigation sont intéressants dans cette situation ? Pour chacun d'eux : 
+
+    Nommez-le
+    Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres 
+    Donnez un screenshot de l'output obtenu 
+    Indiquez ce que vous déduisez de cet output
+
+L'utilisateur sur la machine "direction" ne peut pas accéder à www.google.com, et de plus il ne possède pas d'adresse IP.
+
+Pour vérifier l'accès au nom de domaine, j'ai effectué la commande ping www.google.com. Sur le terminal, j'ai également constaté que le DHCP ne fonctionnait pas correctement puisque nous pouvons observer qu'il effectue des requêtes Discover mais il n'obtient aucune IP en retour.
 
 ![Capture d’écran du 2024-11-21 05-38-42](https://github.com/user-attachments/assets/8d92b371-5d13-4ec3-bac9-03c3022317ca)
 
@@ -17,14 +28,22 @@ Je veux m'assurer qu'il ne possédait aucune adresse IP, alors, j'ai effectué l
 
 La capture ci-dessus montre qu'il n'y a aucune adresse IP attribuée. Nous verrons plus tard une capture similaire avec une adresse IP attribuée à cette machine pour que vous puissiez voir la différence.
 
-# Collecte des symptômes
-  
-Quels outils d'investigation sont intéressants dans cette situation ? Pour chacun d'eux : 
+J'ai également fait une trace wireshark sur la direction afin d'analyser les requêtes DHCP. On peut constater sur l'image ci-dessous que les requêtes sont des Discover. Une demande d'adresse IP complète se compose de 4 étapes (DORA) Discover, Offer, Request et Ack, ici la machine direction effectue la même requête Discover en boucle.
 
-    Nommez-le
-    Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres 
-    Donnez un screenshot de l'output obtenu 
-    Indiquez ce que vous déduisez de cet output
+![Capture d’écran du 2024-11-21 05-40-07](https://github.com/user-attachments/assets/33ca3f2c-6174-4f29-9491-cbcc94ea0108)
+
+Je suis allé sur le terminal de la machine DHCP pour voir la configuration du service DHCP (etc/dhcpd/dhcpd.conf). Le fichier semble bien configuré, je lance donc la commande pour activer le service DHCP ("dhcpd -cf dhcpd.conf" puisque je suis déjà dans le fichier dhcp je ne dois pas écrire "dhcpd -cf **etc/dhcp/dhcpd.conf**"). 
+
+
+![Capture d’écran du 2024-11-21 07-27-17](https://github.com/user-attachments/assets/5bde8af2-8491-4476-acef-1b3a83cb04a5)
+
+Le serveur DHCP est maintenant actif, il faut maintenant retourner sur la machine direction pour voir si le ping fonctionne.
+
+De retour sur la machine direction, je tape la commande ping www.google.com pour voir si ça fonctionne maintenant.
+
+![Capture d’écran du 2024-11-21 05-47-44](https://github.com/user-attachments/assets/8e3f3f4c-cf30-4a07-99d4-851ac4e4c9b4)
+
+On peut voir sur la capture ci-dessus que la résolution DNS ne fonctionne toujours pas pour le nom de domaine www.google.com. En effet, le problème persiste, d'après moi le problème n'est pas dû au DHCP puisque j'ai vérifié la configuration du fichier dhcpd.conf et que j'ai démarré le service dhcp. Par précaution, j'ai vérifié si l'adresse IP a bien été attribuée avec la commande **ip a**. On constate qu'il y a
 
 ## Liste des outils : Wireshark, ping, traceroute, ip a, dig/nslookup, netstat, affichage de fichiers systèmes, affichage de logs, nmap, ... 
 
