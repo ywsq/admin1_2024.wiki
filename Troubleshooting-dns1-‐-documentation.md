@@ -43,7 +43,11 @@ De retour sur la machine direction, je tape la commande ping www.google.com pour
 
 ![Capture d’écran du 2024-11-21 05-47-44](https://github.com/user-attachments/assets/8e3f3f4c-cf30-4a07-99d4-851ac4e4c9b4)
 
-On peut voir sur la capture ci-dessus que la résolution DNS ne fonctionne toujours pas pour le nom de domaine www.google.com. En effet, le problème persiste, d'après moi le problème n'est pas dû au DHCP puisque j'ai vérifié la configuration du fichier dhcpd.conf et que j'ai démarré le service dhcp. Par précaution, j'ai vérifié si l'adresse IP a bien été attribuée avec la commande **ip a**. On constate qu'il y a
+On peut voir sur la capture ci-dessus que la résolution DNS ne fonctionne toujours pas pour le nom de domaine www.google.com. En effet, le problème persiste, d'après moi le problème n'est pas dû au DHCP puisque j'ai vérifié la configuration du fichier dhcpd.conf et le service DHCP est démarré. Par précaution, j'ai vérifié si l'adresse IP a bien été attribuée avec la commande **ip a**. On constate qu'il y a bien une adresse IP attribuée. Cela m'amène à penser que le problème pourrait venir du serveur DNS.
+
+
+![Capture d’écran du 2024-11-21 05-48-41](https://github.com/user-attachments/assets/87e8d39b-c96a-474c-a26e-155fa91448a0)
+
 
 ## Liste des outils : Wireshark, ping, traceroute, ip a, dig/nslookup, netstat, affichage de fichiers systèmes, affichage de logs, nmap, ... 
 
