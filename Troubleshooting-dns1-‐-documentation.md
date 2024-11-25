@@ -23,12 +23,6 @@ J'ai également fait une trace wireshark sur la direction afin d'analyser les re
 
 ![Capture d’écran du 2024-11-21 05-40-07](https://github.com/user-attachments/assets/33ca3f2c-6174-4f29-9491-cbcc94ea0108)
 
-## Liste des outils
-
-Wireshark, ping, ip a, affichage de fichiers de configuration 
-
-
-# Description du problème 
 
 Le problème est que le serveur DHCP n'offre pas d'adresses IP au poste direction. Je suis allé sur le terminal de la machine DHCP pour voir la configuration du service DHCP (etc/dhcpd/dhcpd.conf). Le fichier semble bien configuré, je lance donc la commande pour activer le service DHCP ("dhcpd -cf dhcpd.conf" puisque je suis déjà dans le fichier dhcp je ne dois pas écrire "dhcpd -cf **etc/dhcp/dhcpd.conf**"). 
 
@@ -58,11 +52,17 @@ Je vais alors vérifier la configuration du service DNS dans le fichier named.co
 ![Capture d’écran du 2024-11-21 05-51-39](https://github.com/user-attachments/assets/cff93c1c-8f76-4f91-8be1-27e6c1680356)
 
 
+## Liste des outils
+
+Wireshark, ping, ip a, affichage de fichiers de configuration 
+
+
+# Description du problème 
+
+D'après moi le problème survient car aucune machine du réseau actuel n'est autorisé à faire de requêtes. Ce qui empêche donc la machine direction de **ping** www.google.com.
+Bien que la machine direction possède une adresse IP grâce au DHCP et que le service DNS soit activé, il n'est pas possible pour la machine direction d'effectuer de requêtes car son adresse IP dynamique est 192.168.0.10. Or, les machines autorisées à effectuer des requêtes devaient être dans le réseau 192.168.1.0/24.
 
 # Proposition de solution 
-
-D'après moi l'erreur survient car aucune machine du réseau actuel n'est autorisé à faire de requêtes. Ce qui empêche donc la machine direction de **ping** www.google.com.
-Bien que la machine direction possède une adresse IP grâce au DHCP et que le service DNS soit activé, il n'est pas possible pour la machine direction d'effectuer de requêtes car son adresse IP dynamique est 192.168.0.10. Or, les machines autorisées à effectuer des requêtes devaient être dans le réseau 192.168.1.0/24.
 
 La solution serait d'aller dans les options de configuration du DNS dans le fichier named.conf. En effet, la plage d'adresses autorisée à faire des requêtes récursives doit être 192.168.0.0/24 et non 192.168.1.0/24 comme il est indiqué initialement.
 
