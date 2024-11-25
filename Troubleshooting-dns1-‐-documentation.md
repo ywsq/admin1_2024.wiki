@@ -4,13 +4,6 @@
 Je n'arrive pas à accéder à www.google.com avec la commande ping www.google.com. Le problème persiste malgré le fait que j'éteigne et rallume la machine.
 
 # Collecte des symptômes
-  
-    Quels outils d'investigation sont intéressants dans cette situation ? Pour chacun d'eux : 
-
-    Nommez-le
-    Indiquez sur quelle machine (ou lien) vous l'utilisez, et avec quels paramètres 
-    Donnez un screenshot de l'output obtenu 
-    Indiquez ce que vous déduisez de cet output
 
 L'utilisateur sur la machine "direction" ne peut pas accéder à www.google.com, et de plus il ne possède pas d'adresse IP.
 
@@ -73,5 +66,8 @@ Bien que la machine direction possède une adresse IP grâce au DHCP et que le s
 
 La solution serait d'aller dans les options de configuration du DNS dans le fichier named.conf. En effet, la plage d'adresses autorisée à faire des requêtes récursives doit être 192.168.0.0/24 et non 192.168.1.0/24 comme il est indiqué initialement.
 
-    Que faire pour régler le problème? 
-    Comment valider que le problème est effectivement résolu? Donnez les commandes à utiliser et prouver que le bug est résolu en montrant l'output obtenu. 
+Une fois l'adresse changée, je suis retourné sur le poste direction pour faire un ping.
+
+![Capture d’écran du 2024-11-21 05-52-41](https://github.com/user-attachments/assets/83a01498-044b-4ea6-8c8d-d45cf8e2caec)
+
+On observe que le ping fonctionne et que www.google.com est accessible.
