@@ -1,8 +1,6 @@
 
 # Identification du problème
 
-    Expliquez, du point de vue de l'utilisateur, ce qui ne marche pas dans l'infrastructure.  Utilisez pour cela les outils utilisateurs (ping, links, mutt, ...) et montrez les outputs obtenus.  
-
 Je n'arrive pas à accéder à www.google.com avec la commande ping www.google.com. Le problème persiste malgré le fait que j'éteigne et rallume la machine.
 
 # Collecte des symptômes
@@ -20,11 +18,6 @@ Pour vérifier l'accès au nom de domaine, j'ai effectué la commande ping www.g
 
 ![Capture d’écran du 2024-11-21 05-38-42](https://github.com/user-attachments/assets/8d92b371-5d13-4ec3-bac9-03c3022317ca)
 
-## Liste des outils : Wireshark, ping, traceroute, ip a, dig/nslookup, netstat, affichage de fichiers systèmes, affichage de logs, nmap, ... 
-
-
-# Description du problème 
-
 Donc le DNS ne fonctionne pas, une première piste serait de penser qu'il ne possède pas d'IP et qu'il s'agit d'un problème d'adressage DHCP.
 
 Je veux m'assurer qu'il ne possédait aucune adresse IP, alors, j'ai effectué la commande "ip a". Normalement, cette étape peut être ignoré puisque nous devinons qu'il n'en possède pas grâce à l'image ci-dessus. Il a effectué plusieu  rs requêtes Discover (DHCP) pour obtenir une adresse IP mais sans succès. Un message confirme qu'il n'a pas reçu d'adresse IP par le DHCP "failed to get a dhcp lease"
@@ -37,7 +30,14 @@ J'ai également fait une trace wireshark sur la direction afin d'analyser les re
 
 ![Capture d’écran du 2024-11-21 05-40-07](https://github.com/user-attachments/assets/33ca3f2c-6174-4f29-9491-cbcc94ea0108)
 
-Je suis allé sur le terminal de la machine DHCP pour voir la configuration du service DHCP (etc/dhcpd/dhcpd.conf). Le fichier semble bien configuré, je lance donc la commande pour activer le service DHCP ("dhcpd -cf dhcpd.conf" puisque je suis déjà dans le fichier dhcp je ne dois pas écrire "dhcpd -cf **etc/dhcp/dhcpd.conf**"). 
+## Liste des outils
+
+Wireshark, ping, ip a, affichage de fichiers de configuration 
+
+
+# Description du problème 
+
+Le problème est que le serveur DHCP n'offre pas d'adresses IP au poste direction. Je suis allé sur le terminal de la machine DHCP pour voir la configuration du service DHCP (etc/dhcpd/dhcpd.conf). Le fichier semble bien configuré, je lance donc la commande pour activer le service DHCP ("dhcpd -cf dhcpd.conf" puisque je suis déjà dans le fichier dhcp je ne dois pas écrire "dhcpd -cf **etc/dhcp/dhcpd.conf**"). 
 
 
 ![Capture d’écran du 2024-11-21 07-27-17](https://github.com/user-attachments/assets/5bde8af2-8491-4476-acef-1b3a83cb04a5)
