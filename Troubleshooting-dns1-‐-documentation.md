@@ -54,7 +54,7 @@ Je vais alors vérifier la configuration du service DNS dans le fichier named.co
 
 ## Liste des outils
 
-Wireshark, ping, ip a, affichage de fichiers de configuration 
+Wireshark, ping, ip a, affichage de fichiers de configuration, analyse des messages sur le terminal DNS
 
 
 # Description du problème 
