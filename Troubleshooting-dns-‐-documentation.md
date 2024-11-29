@@ -132,3 +132,47 @@ Depuis le poste direction, j'effectue la commande **ping www.woodytoys.lab** pou
 ![image](https://github.com/user-attachments/assets/c178ec2c-1f26-406c-a298-1b57fc13941d)
 
 Cela fonctionne correctement maintenant.
+
+# Situation 3
+
+## Identification du problème
+
+Je n'arrive pas à joindre la zone woodytoys.lab depuis le poste direction.
+
+## Collecte des symptômes
+
+Il n'est pas possible de ping www.woodytoys.lab mais il est possible de ping www.google.com
+
+Le problème se situerait dans la configuration de la zone woodytoys.lab et non du résolveur puisque le ping vers www.google.com fonctionne.
+
+J'ai effectué la commande **dig www.woodytoys.lab** et j'ai eu le statut NXDOMAIN, qui signifie que le nom de domaine n'existe pas dans le DNS. et également je n'ai pas reçu l'adresse IP qui est lié à ce
+
+![image](https://github.com/user-attachments/assets/610d4148-726e-4546-8eb7-83e0b2e6cfde)
+
+On peut voir que la requête a bien été envoyé mais il n'y a eu aucune réponse. La réponse aurait du être le nom de domaine suivi de l'adresse IP de la machine www (qui correspond à l'IP 192.168.0.4).
+
+Le fait qu'il n'ait pas d'adresses IP peut signifier qu'il ne possède pas d'enregistrement A et je suis allé voir le fichier de configuration woodytoys.lab dans le SOA.
+
+Le fichier était correct et contenait les bons resources record. J'ai également vérifié le fichier named.conf et aucun problème également.
+
+Le problème doit probablement être dû au résolveur. Je suis allé dans le fichier named.conf du résolveur, j'y ai vu des informations manquantes, notamment les configuration de zones.
+
+### Liste des outils
+
+dig, ping, ip a
+
+## Description du problème
+
+Le problème est que ces configurations de zones sont importantes pour rediriger les requêtes pour la zone woodytoys.lab au serveur responsable de celui-ci (le SOA). Puisque les configurations de zones ne sont pas définies, le SOA ne peut pas renvoyer de réponse car le résolveur ne communique aucune informations avec le SOA. Il faut indiquer au résolveur qu'il doit rediriger les requêtes de la zone interne woodytoys.lab vers l'adresse IP 192.168.0.3 (SOA).
+
+## Proposition de solution
+
+J'ai ajouté les lignes suivantes au fichier named.conf pour permettre au résolveur de définir les zones ainsi que l'adresse IP du serveur responsable de leur traitement.
+
+![image](https://github.com/user-attachments/assets/55653f95-b7f1-47d1-8ee7-d575d1370d08)
+
+Après avoir ajouté ces lignes de configuration de zones, je suis retourné sur le poste client. J'ai effectué un **ping www.woodytoys.lab** et un **dig www.woodytoys.lab**
+
+![image](https://github.com/user-attachments/assets/4c4483eb-7717-45db-bd2b-12e0d9e73442)
+
+On peut constater que la réponse de la commande dig est maintenant visible et  il affiche bien l'adresse IP 192.168.0.4, et pour ce qui est du ping, il est bien fonctionnel.
