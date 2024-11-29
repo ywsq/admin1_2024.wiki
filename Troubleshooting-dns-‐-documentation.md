@@ -1,11 +1,13 @@
 # Élève
 WASIQ YASSA 25/11 3TL1
 
-# Identification du problème
+# Situtation 1
+
+## Identification du problème
 
 Je n'arrive pas à accéder à www.google.com avec la commande ping www.google.com. Le problème persiste malgré le fait que j'éteigne et rallume la machine.
 
-# Collecte des symptômes
+## Collecte des symptômes
 
 L'utilisateur sur la machine "direction" ne peut pas accéder à www.google.com, et de plus il ne possède pas d'adresse IP.
 
@@ -54,17 +56,17 @@ Je vais alors vérifier la configuration du service DNS dans le fichier named.co
 ![Capture d’écran du 2024-11-21 05-51-39](https://github.com/user-attachments/assets/cff93c1c-8f76-4f91-8be1-27e6c1680356)
 
 
-## Liste des outils
+### Liste des outils
 
 Wireshark, ping, ip a, affichage de fichiers de configuration, analyse des messages sur le terminal DNS
 
 
-# Description du problème 
+## Description du problème 
 
 D'après moi le problème survient car aucune machine du réseau actuel n'est autorisé à faire de requêtes. Ce qui empêche donc la machine direction de **ping** www.google.com.
 Bien que la machine direction possède une adresse IP grâce au DHCP et que le service DNS soit activé, il n'est pas possible pour la machine direction d'effectuer de requêtes car son adresse IP dynamique est 192.168.0.10. Or, les machines autorisées à effectuer des requêtes devaient être dans le réseau 192.168.1.0/24.
 
-# Proposition de solution 
+## Proposition de solution 
 
 La solution serait d'aller dans les options de configuration du DNS dans le fichier named.conf. En effet, la plage d'adresses autorisée à faire des requêtes récursives doit être 192.168.0.0/24 et non 192.168.1.0/24 comme il est indiqué initialement.
 
@@ -73,3 +75,41 @@ Une fois l'adresse changée, je suis retourné sur le poste direction pour faire
 ![Capture d’écran du 2024-11-21 05-52-41](https://github.com/user-attachments/assets/83a01498-044b-4ea6-8c8d-d45cf8e2caec)
 
 On observe que le ping fonctionne et que www.google.com est accessible.
+
+# Situation 2
+
+## Identification du problème
+Je n'arrive pas à ping www.woodytoys.lab depuis le poste direction.
+
+## Collecte des symptômes
+J'ai démarré toutes les machines (dhcp, resolver, soa, direction) et tous les services qui y sont associés. Tous les services ont été démarré sans problème.
+
+Depuis le poste client, j'ai effectué une demande d'adressage IP dynamique avec la commande **dhclient**, je vérifie ensuite si une adresse a été attribuée avec la commande **ip a**.
+
+![image](https://github.com/user-attachments/assets/1d4d2e78-9e4e-42b2-af23-caa759f1193e)
+
+La configuration IP est correcte et le poste direction a bien reçu une adresse IP.
+
+J'ai ensuite effectué un **ping www.google.com** pour vérifier si le serveur DNS fonctionne correctement. Le service DNS fonctionne correctement vers www.google.com, alors, j'ai essayé de **ping www.woodytoys.lab** et là j'ai une erreur qui me dit que le nom ou le service n'est pas reconnu.
+
+![image](https://github.com/user-attachments/assets/bc123c5b-a527-4e0f-9561-4b64c801c9cb)
+
+Je pense alors à vérifier le serveur SOA puisqu'il est responsable de la résolution DNS interne du réseau.
+
+### Liste des outils
+ip a, ping, netstat -luptn, ps -A
+
+## Description du problème 
+
+Je vais voir le fichier de configuration named.conf et celui de la zone woodytoys qui se trouvent dans le serveur SOA.
+
+![image](https://github.com/user-attachments/assets/316ee046-2675-48ec-a8ae-e7a8379de877)
+
+Les options de configuration me semblent correctes, il me semble que la configuration pour la zone woodytoys.lab, j'ai effectué la commande netstat -luptn pour avoir une piste.
+Normalement, il devrait y avoir l'adresse 192.168.0.0 mais je ne vois que 127.0.0.1
+
+![image](https://github.com/user-attachments/assets/60e598df-c38b-439e-be4e-3669080dc121)
+
+Le problème n'est peut être pas dû au SOA, le SOA reçoit les requêtes du serveur DNS qui lui délègue la résolution des noms internes. 
+
+Je vais alors vérifier le fichier de configuration named.conf du serveur DNS.
