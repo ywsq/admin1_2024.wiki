@@ -110,6 +110,25 @@ Normalement, il devrait y avoir l'adresse 192.168.0.0 mais je ne vois que 127.0.
 
 ![image](https://github.com/user-attachments/assets/60e598df-c38b-439e-be4e-3669080dc121)
 
-Le problème n'est peut être pas dû au SOA, le SOA reçoit les requêtes du serveur DNS qui lui délègue la résolution des noms internes. 
+## Proposition de solution
+Je suis allé voir les IP qui étaient autorisées sur le SOA dans le fichier de configuration et j'ai vu que le SOA n'écoutait pas sur l'adresse 192.168.0.0/24 mais il écoutait seulement les adresses 127.0.0.0/24.
 
-Je vais alors vérifier le fichier de configuration named.conf du serveur DNS.
+![image](https://github.com/user-attachments/assets/c80d32be-6221-4ecd-b4d3-0dace409aa04)
+
+J'ai alors modifié l'adresse qui se trouvait dans l'option listen-on, j'ai remplacé l'argument par **any**.
+
+J'ai essayé de faire un ping depuis le poste client et ça ne fonctionne toujours pas.
+
+Le problème n'est pas dû au SOA, le problème est peut-être en amont, le prochain suspect est le résolveur car le fonctionnement du SOA est basé sur le principe qu'il reçoit les requêtes du résolveur qui lui délègue la résolution des noms internes. 
+
+Je vais alors vérifier le fichier de configuration named.conf du résolveur.
+
+En global, le fichier de configuration semble correct sauf que la configuration de la zone forward manque un argument. En effet, il faut qu'il y ait l'argument **forward only**.
+
+![image](https://github.com/user-attachments/assets/431cb9bb-7a27-4a77-ab1b-c9aa467cb37a)
+
+Depuis le poste direction, j'effectue la commande **ping www.woodytoys.lab** pour vérifier si cela fonctionne maintenant.
+
+![image](https://github.com/user-attachments/assets/c178ec2c-1f26-406c-a298-1b57fc13941d)
+
+Cela fonctionne correctement maintenant.
